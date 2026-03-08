@@ -1,0 +1,144 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║          MODEL COMPARISON TOOLKIT - QUICK REFERENCE                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+SETUP (One-time)
+────────────────────────────────────────────────────────────────────────────────
+# Automated setup (recommended):
+  .\setup_env.ps1
+
+# Manual setup:
+  python -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  pip install -r requirements.txt
+
+
+RUNNING COMPARISONS
+────────────────────────────────────────────────────────────────────────────────
+# Basic comparison (timing only):
+  python compare_models.py --images <img_dir> --out results
+
+# Full comparison with accuracy metrics (recommended):
+  python compare_models_enhanced.py \
+    --images "dataset/images/val" \
+    --labels "dataset/labels/val" \
+    --out compare_results \
+    --max_images 50
+
+# Options:
+  --images          Directory with test images (PNG)
+  --labels          Directory with ground truth labels (KITTI format, optional)
+  --out             Output directory
+  --max_images      Max number of images to process (default: 50)
+  --squeezedet_model Custom SqueezeDet model path (optional)
+
+
+GENERATING ANALYSIS
+────────────────────────────────────────────────────────────────────────────────
+  python analyze_metrics.py --results compare_results --out analysis_output
+
+# Options:
+  --results         Directory containing comparison results
+  --out             Output directory for plots and summary
+
+
+OUTPUTS
+────────────────────────────────────────────────────────────────────────────────
+compare_results/
+  ├── squeezedet/              Detection visualizations (one per image)
+  ├── yolov8/                  Detection visualizations
+  ├── timings.csv              Per-image inference times
+  └── metrics.json             Accuracy metrics (mAP, precision, recall)
+
+analysis_output/
+  ├── inference_time_comparison.png   Bar + box plots
+  ├── detection_counts.png            Average detections per model
+  ├── accuracy_metrics.png            Precision, recall, mAP, F1
+  ├── speed_accuracy_tradeoff.png     Scatter plot
+  └── summary.txt                     Complete statistics table
+
+
+MODELS COMPARED
+────────────────────────────────────────────────────────────────────────────────
+✓ SqueezeDet    - Custom trained on KITTI (epoch 280)
+✓ YOLOv8        - Ultralytics yolov8n.pt (auto-downloaded)
+✓ YOLOv6        - Optional (requires separate installation)
+
+
+METRICS COMPUTED
+────────────────────────────────────────────────────────────────────────────────
+Speed Metrics:
+  • Mean inference time (ms)
+  • Standard deviation
+  • Min/Max inference time
+  • Frames per second (FPS)
+
+Detection Metrics:
+  • Average detections per image
+  • Detection count distribution
+
+Accuracy Metrics (when labels provided):
+  • Mean Average Precision (mAP)
+  • Precision
+  • Recall
+  • F1 Score
+  • True Positives / False Positives / Ground Truth counts
+
+
+SYSTEM REQUIREMENTS
+────────────────────────────────────────────────────────────────────────────────
+• Python 3.7+
+• Windows PowerShell
+• 4GB+ RAM (8GB+ recommended)
+• NVIDIA GPU with CUDA (optional, for faster inference)
+
+Required Packages:
+  opencv-python, numpy, torch, torchvision, ultralytics, matplotlib, scikit-image
+
+
+TROUBLESHOOTING
+────────────────────────────────────────────────────────────────────────────────
+Issue: Import errors in VS Code
+  → Select Python interpreter: Ctrl+Shift+P → "Python: Select Interpreter"
+  → Choose .venv/Scripts/python.exe
+
+Issue: Execution policy error
+  → Run: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+Issue: Slow inference
+  → Install CUDA-enabled PyTorch for GPU acceleration
+  → Visit: https://pytorch.org
+
+Issue: Out of memory
+  → Reduce --max_images
+  → Use smaller batch sizes (edit scripts if needed)
+
+
+EXAMPLE WORKFLOW
+────────────────────────────────────────────────────────────────────────────────
+# 1. Setup environment (first time only)
+.\setup_env.ps1
+
+# 2. Activate environment
+.\.venv\Scripts\Activate.ps1
+
+# 3. Run comparison on validation set
+python compare_models_enhanced.py \
+  --images "dataset/images/val" \
+  --labels "dataset/labels/val" \
+  --out results_validation \
+  --max_images 100
+
+# 4. Generate analysis and plots
+python analyze_metrics.py \
+  --results results_validation \
+  --out analysis_validation
+
+# 5. View results
+notepad analysis_validation\summary.txt
+start analysis_validation\
+
+
+FOR MORE HELP
+────────────────────────────────────────────────────────────────────────────────
+See compare_README.md for detailed documentation

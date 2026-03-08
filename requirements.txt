@@ -1,0 +1,9 @@
+# Common dependencies for running compare_models.py and analyze_metrics.py
+# NOTE: Install a CUDA-enabled torch if you have a GPU. See https://pytorch.org for the correct command.
+opencv-python
+numpy
+ultralytics
+torch
+torchvision
+matplotlib
+scikit-image
